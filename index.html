@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>丸山湧泉香魚 - 官方訂購系統</title>
+    <!-- 引入思源宋體與思源黑體 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-color: #FDFBF7;
+            --primary-brown: #6B4E3D;
+            --secondary-blue: #4A6572;
+            --text-main: #2D3748;
+            --text-muted: #718096;
+            --border-color: #E2E8F0;
+            --danger: #E53E3E;
+            --success: #38A169;
+            --font-serif: 'Noto Serif TC', serif;
+            --font-sans: 'Noto Sans TC', sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-bottom: 90px; 
+        }
+
+        h1, h2, h3, .brand-name { font-family: var(--font-serif); }
+
+        .navbar {
+            position: fixed; top: 0; left: 0; width: 100%;
+            background: rgba(253, 251, 247, 0.95);
+            backdrop-filter: blur(5px);
+            border-bottom: 1px solid var(--border-color);
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px 20px; z-index: 1000; height: 70px;
+        }
+
+        .nav-left { display: flex; align-items: center; gap: 15px; }
+        .admin-login-btn { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.2rem; padding: 5px; }
+        
+        .brand-container { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+        .brand-logo-img { max-height: 40px; border-radius: 4px; display: none; } /* 有網址時才會顯示 */
+        .brand-text-col { display: flex; flex-direction: column; }
+        .brand-name { font-size: 1.2rem; font-weight: 700; color: var(--primary-brown); line-height: 1.2; }
+        .brand-sub { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+        
+        .nav-right { position: relative; }
+        .cart-icon-btn { background: none; border: none; font-size: 1.5rem; color: var(--secondary-blue); cursor: pointer; position: relative; }
+        .cart-badge {
+            position: absolute; top: -5px; right: -8px; background: var(--primary-brown); color: white;
+            font-size: 0.7rem; font-weight: bold; border-radius: 50%; width: 18px; height: 18px;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        .marquee-container {
+            position: fixed; top: 70px; left: 0; width: 100%;
+            background: var(--secondary-blue); color: white; padding: 8px 0;
+            overflow: hidden; z-index: 999; font-size: 0.9rem;
+        }
+        .marquee-content { display: inline-block; white-space: nowrap; animation: marquee 15s linear infinite; }
+        @keyframes marquee { 0% { transform: translateX(100vw); } 100% { transform: translateX(-100%); } }
+
+        .main-content { max-width: 600px; margin: 0 auto; padding: 130px 20px 40px 20px; }
+        .section-title { text-align: center; font-size: 1.5rem; color: var(--primary-brown); margin-bottom: 25px; position: relative; }
+        .section-title::after { content: ''; display: block; width: 40px; height: 2px; background: var(--primary-brown); margin: 10px auto 0; }
+
+        .product-card { background: white; border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
+        
+        /* 多圖輪播樣式 */
+        .carousel-wrapper { position: relative; width: 100%; height: 280px; overflow: hidden; background: #EDF2F7; }
+        .carousel-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; height: 100%; scrollbar-width: none; -webkit-overflow-scrolling: touch;}
+        .carousel-track::-webkit-scrollbar { display: none; }
+        .carousel-slide { flex: 0 0 100%; scroll-snap-align: start; height: 100%; display: flex; justify-content: center; align-items: center; position: relative;}
+        .carousel-img { width: 100%; height: 100%; object-fit: cover; }
+        .carousel-placeholder { color: var(--text-muted); font-size: 3rem; }
+
+        .product-info { padding: 20px; }
+        .product-tag { display: inline-block; background: #FFF5F5; color: #C53030; font-size: 0.75rem; padding: 4px 8px; border-radius: 4px; margin-bottom: 10px; border: 1px solid #FEB2B2; }
+        .product-title { font-size: 1.3rem; color: var(--secondary-blue); margin-bottom: 8px; }
+        .product-desc { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 15px; }
+
+        .form-group { margin-bottom: 15px; }
+        .form-label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 5px; }
+        .form-select, .form-input {
+            width: 100%; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 6px;
+            font-family: var(--font-sans); font-size: 1rem; background: white; outline: none; transition: border-color 0.2s;
+        }
+        .form-select:focus, .form-input:focus { border-color: var(--secondary-blue); }
+
+        .quantity-control { display: flex; align-items: center; border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden; width: fit-content; }
+        .qty-btn { background: white; border: none; padding: 10px 15px; font-size: 1.2rem; cursor: pointer; color: var(--text-main); }
+        .qty-btn:disabled { color: var(--border-color); cursor: not-allowed; }
+        .qty-input { width: 50px; text-align: center; border: none; border-left: 1px solid var(--border-color); border-right: 1px solid var(--border-color); font-size: 1rem; padding: 10px 0; font-family: var(--font-sans); pointer-events: none; }
+
+        .add-to-cart-btn, .primary-btn {
+            width: 100%; background: var(--primary-brown); color: white; border: none; padding: 12px;
+            border-radius: 6px; font-size: 1rem; cursor: pointer; font-family: var(--font-sans); font-weight: 500; transition: opacity 0.2s;
+        }
+        .add-to-cart-btn:hover, .primary-btn:hover { opacity: 0.9; }
+        .add-to-cart-btn:disabled { background: #A0AEC0; cursor: not-allowed; }
+        .product-action-row { display: flex; gap: 10px; margin-top: 15px; }
+        .product-action-row .quantity-control { flex-shrink: 0; }
+
+        .floating-cart {
+            position: fixed; bottom: 0; left: 0; width: 100%; background: white; border-top: 1px solid var(--border-color);
+            padding: 15px 20px; box-shadow: 0 -4px 10px rgba(0,0,0,0.05); display: flex; justify-content: space-between;
+            align-items: center; z-index: 900; transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            padding-bottom: calc(15px + env(safe-area-inset-bottom));
+        }
+        .floating-cart.visible { transform: translateY(0); }
+        .floating-info { display: flex; flex-direction: column; }
+        .floating-total { font-size: 1.2rem; font-weight: bold; color: var(--primary-brown); }
+        .floating-shipping-notice { font-size: 0.75rem; color: var(--danger); }
+        .floating-btn { background: var(--secondary-blue); color: white; border: none; padding: 10px 24px; border-radius: 6px; font-size: 1rem; cursor: pointer; font-family: var(--font-sans); }
+
+        #toast-container { position: fixed; top: 80px; right: 20px; z-index: 1100; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+        .toast {
+            background: white; border: 1px solid var(--success); border-left: 4px solid var(--success); color: var(--text-main);
+            padding: 12px 20px; border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); display: flex; align-items: center; gap: 10px;
+            font-size: 0.9rem; animation: slideIn 0.3s forwards, fadeOut 0.3s forwards 2.7s; opacity: 0; transform: translateX(100%);
+        }
+        .toast.error { border-color: var(--danger); }
+        .toast.error i { color: var(--danger); }
+        .toast i { color: var(--success); }
+        @keyframes slideIn { to { opacity: 1; transform: translateX(0); } }
+        @keyframes fadeOut { to { opacity: 0; transform: translateY(-10px); } }
+
+        #custom-modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.5);
+            z-index: 9999; display: flex; justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.2s; backdrop-filter: blur(2px);
+        }
+        #custom-modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .custom-modal-box {
+            background: white; padding: 25px; border-radius: 12px; width: 90%; max-width: 400px;
+            text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.1); transform: translateY(20px); transition: transform 0.2s;
+        }
+        #custom-modal-overlay.active .custom-modal-box { transform: translateY(0); }
+        .custom-modal-title { font-size: 1.2rem; color: var(--primary-brown); margin-bottom: 10px; font-weight: bold; }
+        .custom-modal-msg { font-size: 0.95rem; color: var(--text-muted); margin-bottom: 25px; line-height: 1.5; }
+        .custom-modal-actions { display: flex; gap: 10px; justify-content: center; }
+        .custom-modal-actions button { flex: 1; padding: 10px; border-radius: 6px; font-size: 0.95rem; cursor: pointer; border: none; font-weight: 500;}
+        .modal-btn-cancel { background: #EDF2F7; color: var(--text-main); }
+        .modal-btn-confirm { background: var(--secondary-blue); color: white; }
+        .modal-btn-danger { background: var(--danger); color: white; }
+
+        .checkout-section { background: white; border: 1px solid var(--border-color); border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+        .checkout-section-title { font-size: 1.1rem; color: var(--secondary-blue); margin-bottom: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .cart-item-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.95rem; padding-bottom: 10px; border-bottom: 1px dashed var(--border-color); }
+        .cart-item-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .cart-item-name { flex: 1; }
+        .cart-item-qty { width: 50px; text-align: center; color: var(--text-muted); }
+        .cart-item-price { width: 80px; text-align: right; }
+        
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.95rem; }
+        .summary-total { font-size: 1.2rem; font-weight: bold; color: var(--primary-brown); border-top: 1px solid var(--border-color); padding-top: 10px; margin-top: 10px; }
+        .copy-btn { background: #EDF2F7; border: 1px solid var(--border-color); padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; cursor: pointer; margin-left: 10px; color: var(--secondary-blue); }
+        .info-box { background: #F7FAFC; border: 1px solid var(--border-color); padding: 15px; border-radius: 6px; margin-bottom: 15px; font-size: 0.9rem; }
+        
+        .google-map-container { width: 100%; height: 200px; border-radius: 6px; overflow: hidden; margin-top: 10px; border: 1px solid var(--border-color); }
+        .google-map-container iframe { width: 100%; height: 100%; border: none; }
+        
+        /* 修復手機版重疊問題：預設直式排列，大螢幕橫向排列 */
+        .datetime-flex { display: flex; flex-direction: column; gap: 15px; }
+        @media (min-width: 480px) { .datetime-flex { flex-direction: row; } }
+        .datetime-flex > div { flex: 1; }
+        .dynamic-form-area { min-height: 200px; transition: all 0.3s ease; }
+
+        .admin-nav { display: flex; gap: 10px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 5px; }
+        .admin-tab { padding: 8px 16px; border: 1px solid var(--border-color); background: white; border-radius: 20px; cursor: pointer; white-space: nowrap; color: var(--text-muted); }
+        .admin-tab.active { background: var(--secondary-blue); color: white; border-color: var(--secondary-blue); }
+        
+        .admin-sub-nav { display: flex; gap: 8px; margin-bottom: 15px; flex-wrap: wrap; }
+        .admin-sub-tab { padding: 5px 12px; font-size: 0.85rem; border-radius: 4px; cursor: pointer; background: #EDF2F7; color: var(--text-muted); border: 1px solid transparent; }
+        .admin-sub-tab.active { background: white; border-color: var(--secondary-blue); color: var(--secondary-blue); font-weight: bold; }
+
+        .admin-card { background: white; border: 1px solid var(--border-color); border-radius: 8px; padding: 15px; margin-bottom: 15px; }
+        .admin-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
+        
+        .order-checkbox { width: 18px; height: 18px; cursor: pointer; accent-color: var(--secondary-blue); }
+        .batch-actions { display: flex; justify-content: space-between; align-items: center; background: white; padding: 10px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 15px; }
+
+        .variant-row { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; background: #F7FAFC; padding: 10px; border-radius: 6px; flex-wrap: wrap;}
+        .variant-input-group { display: flex; gap: 8px; flex: 1; min-width: 250px; }
+        
+        .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 4px; cursor: pointer; border: 1px solid transparent;}
+        .btn-danger { background: #FFF5F5; color: var(--danger); border-color: #FEB2B2; }
+        .btn-danger:hover { background: #FED7D7; }
+        .btn-outline { background: white; border: 1px solid var(--border-color); color: var(--text-main); padding: 12px; border-radius: 6px; cursor: pointer; text-align: center; }
+        .btn-outline.btn-sm { padding: 6px 10px; }
+        
+        .stats-box { background: #F7FAFC; padding: 15px; border-radius: 8px; border: 1px solid var(--border-color); text-align: center; }
+        .stats-num { font-size: 1.8rem; font-weight: bold; color: var(--primary-brown); font-family: var(--font-serif); }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid var(--border-color); }
+        th { background: #EDF2F7; color: var(--text-muted); font-weight: normal; }
+
+        .hidden { display: none !important; }
+
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-left">
+            <button class="admin-login-btn" onclick="app.showAdminLogin()"><i class="fas fa-user-shield"></i></button>
+            <div class="brand-container" onclick="app.navigate('storefront')">
+                <img id="nav-brand-logo" src="" alt="Logo" class="brand-logo-img">
+                <div class="brand-text-col">
+                    <span class="brand-name">丸山湧泉香魚</span>
+                    <span class="brand-sub">ayu wanshan</span>
+                </div>
+            </div>
+        </div>
+        <div class="nav-right" id="nav-cart-btn">
+            <button class="cart-icon-btn" onclick="app.navigate('checkout')">
+                <i class="fas fa-shopping-cart"></i>
+                <span class="cart-badge" id="cart-badge">0</span>
+            </button>
+        </div>
+    </nav>
+
+    <div class="marquee-container" id="marquee-container">
+        <div class="marquee-content" id="marquee-text"></div>
+    </div>
+
+    <div id="toast-container"></div>
+    
+    <div id="custom-modal-overlay">
+        <div class="custom-modal-box">
+            <div class="custom-modal-title" id="modal-title">提示</div>
+            <div class="custom-modal-msg" id="modal-msg"></div>
+            <div class="custom-modal-actions" id="modal-actions"></div>
+        </div>
+    </div>
+
+    <!-- 內容掛載區 -->
+    <main class="main-content" id="app-root"></main>
+
+    <!-- 底部快捷列 -->
+    <div class="floating-cart" id="floating-cart">
+        <div class="floating-info">
+            <div class="floating-total">總計: $<span id="float-total-price">0</span></div>
+            <div class="floating-shipping-notice" id="float-shipping-notice"></div>
+        </div>
+        <button class="floating-btn" onclick="app.navigate('checkout')">前往結帳</button>
+    </div>
+
+    <script>
+        // 台灣銀行列表常數
+        const TAIWAN_BANKS = [
+            "004 台灣銀行", "005 土地銀行", "006 合作金庫", "007 第一銀行", "008 華南銀行", "009 彰化銀行",
+            "011 上海商銀", "012 台北富邦", "013 國泰世華", "016 高雄銀行", "017 兆豐商銀", "021 花旗(台灣)",
+            "050 台灣企銀", "052 渣打銀行", "053 台中銀行", "054 京城銀行", "081 匯豐(台灣)", "102 華泰銀行",
+            "103 台灣新光", "104 陽信銀行", "108 陽信商銀", "118 板信銀行", "147 三信商銀", "803 聯邦銀行",
+            "805 遠東商銀", "806 元大銀行", "807 永豐銀行", "808 玉山銀行", "809 凱基銀行", "810 星展(台灣)",
+            "812 台新銀行", "822 中國信託", "388 連線銀行", "396 街口支付", "395 悠遊付", "700 郵局", "其他/農漁會"
+        ];
+
+        const app = {
+            state: {
+                currentPage: 'storefront', 
+                adminTab: 'orders',
+                orderSubTab: 'pending',
+                statsPeriod: 'all',
+                cart: [],
+                selectedOrders: [],
+                checkoutData: {
+                    name: '', phone: '', lineName: '',
+                    shippingMethod: 'delivery', paymentMethod: 'transfer',
+                    bankCode: '', accountLast5: '', storeName: '',
+                    pickupDate: '', pickupTime: '', remark: ''
+                },
+                adminPassword: 'ayuwanshan',
+                isLoggedIn: false,
+                settings: {
+                    logoUrl: '', // Logo 網址
+                    marqueeText: '滿$1500免運費！',
+                    freeShippingThreshold: 1500,
+                    shippingFee: 160,
+                    bankInfo: '銀行代號：808 (玉山銀行)\n帳號：1234-567-890123\n戶名：丸山香魚企業社',
+                    disabledDates: [], 
+                    disabledTimes: {}  
+                },
+                products: [
+                    {
+                        id: 'p1', title: '手臂公香魚', tag: '熱銷經典，肉質細嫩',
+                        desc: '精選頂級公香魚，體型碩大，肉質鮮美無比，適合鹽烤與各式料理。',
+                        status: 'active',
+                        images: ['https://images.unsplash.com/photo-1599084993091-1cb5c0721cc6?auto=format&fit=crop&w=500&q=80'],
+                        variants: [
+                            { id: 'v1-1', name: '四尾盒裝', price: 350, stock: 10 },
+                            { id: 'v1-2', name: '五尾盒裝', price: 300, stock: 20 },
+                            { id: 'v1-3', name: '買四送一優惠', price: 1200, stock: 5 }
+                        ]
+                    },
+                    {
+                        id: 'p2', title: '抱蛋母香魚', tag: '滿腹魚卵，口感豐富',
+                        desc: '季節限定，魚卵飽滿，油脂豐富。',
+                        status: 'active',
+                        images: ['https://images.unsplash.com/photo-1615141982883-c7da0e40cb0a?auto=format&fit=crop&w=500&q=80', 'https://images.unsplash.com/photo-1544378730-8b51042ce916?auto=format&fit=crop&w=500&q=80'],
+                        variants: [
+                            { id: 'v2-1', name: '標準盒裝', price: 400, stock: 0 }
+                        ]
+                    }
+                ],
+                orders: [],
+                uiState: { selectedVariants: {} }
+            },
+
+            init() {
+                this.state.products.forEach(p => {
+                    if(p.variants.length > 0) this.state.uiState.selectedVariants[p.id] = p.variants[0].id;
+                });
+                this.state.checkoutData.lineName = "王小明 (LINE)"; 
+                this.render();
+            },
+
+            showModal(title, msg, type = 'alert', onConfirm = null) {
+                const overlay = document.getElementById('custom-modal-overlay');
+                document.getElementById('modal-title').textContent = title;
+                document.getElementById('modal-msg').innerHTML = msg;
+                const actions = document.getElementById('modal-actions');
+                actions.innerHTML = '';
+
+                if (type === 'alert') {
+                    const btn = document.createElement('button');
+                    btn.className = 'modal-btn-confirm';
+                    btn.textContent = '確定';
+                    btn.onclick = () => overlay.classList.remove('active');
+                    actions.appendChild(btn);
+                } else if (type === 'confirm') {
+                    const cancel = document.createElement('button');
+                    cancel.className = 'modal-btn-cancel';
+                    cancel.textContent = '取消';
+                    cancel.onclick = () => overlay.classList.remove('active');
+                    
+                    const ok = document.createElement('button');
+                    ok.className = 'modal-btn-danger';
+                    ok.textContent = '確定執行';
+                    ok.onclick = () => {
+                        overlay.classList.remove('active');
+                        if(onConfirm) onConfirm();
+                    };
+                    actions.appendChild(cancel);
+                    actions.appendChild(ok);
+                }
+                overlay.classList.add('active');
+            },
+
+            showToast(msg, isError = false) {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                toast.className = `toast ${isError ? 'error' : ''}`;
+                toast.innerHTML = `<i class="fas ${isError ? 'fa-exclamation-circle' : 'fa-check-circle'}"></i> ${msg}`;
+                container.appendChild(toast);
+                setTimeout(() => { if(toast.parentNode) toast.remove(); }, 3000);
+            },
+
+            navigate(page) {
+                this.state.currentPage = page;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                this.render();
+            },
+
+            render() {
+                const root = document.getElementById('app-root');
+                const floatingCart = document.getElementById('floating-cart');
+                const navCartBtn = document.getElementById('nav-cart-btn');
+                const marquee = document.getElementById('marquee-container');
+                const logoImg = document.getElementById('nav-brand-logo');
+
+                // 處理 Banner 設定
+                document.getElementById('marquee-text').textContent = this.state.settings.marqueeText;
+                if(this.state.settings.logoUrl) {
+                    logoImg.src = this.state.settings.logoUrl;
+                    logoImg.style.display = 'block';
+                } else {
+                    logoImg.style.display = 'none';
+                }
+
+                if (this.state.currentPage === 'storefront') {
+                    navCartBtn.style.display = 'block';
+                    marquee.style.display = 'block';
+                    this.updateFloatingCartUI();
+                    root.innerHTML = '';
+                    root.appendChild(this.createStorefront());
+                } else if (this.state.currentPage === 'checkout') {
+                    navCartBtn.style.display = 'none';
+                    marquee.style.display = 'none';
+                    floatingCart.classList.remove('visible');
+                    root.innerHTML = '';
+                    root.appendChild(this.createCheckout());
+                    this.bindCheckoutEvents(); 
+                } else if (this.state.currentPage === 'success') {
+                    navCartBtn.style.display = 'none';
+                    marquee.style.display = 'none';
+                    floatingCart.classList.remove('visible');
+                    root.innerHTML = '';
+                    root.appendChild(this.createSuccess());
+                } else if (this.state.currentPage === 'admin-login') {
+                    navCartBtn.style.display = 'none';
+                    marquee.style.display = 'none';
+                    floatingCart.classList.remove('visible');
+                    root.innerHTML = '';
+                    root.appendChild(this.createAdminLogin());
+                } else if (this.state.currentPage === 'admin') {
+                    navCartBtn.style.display = 'none';
+                    marquee.style.display = 'none';
+                    floatingCart.classList.remove('visible');
+                    root.innerHTML = '';
+                    root.appendChild(this.createAdmin());
+                }
+                this.updateCartBadge();
+            },
+
+            createStorefront() {
+                const container = document.createElement('div');
+                const title = document.createElement('h2');
+                title.className = 'section-title';
+                title.textContent = '商品選購';
+                container.appendChild(title);
+
+                this.state.products.forEach(product => {
+                    if (product.status !== 'active') return;
+                    const card = document.createElement('div');
+                    card.className = 'product-card';
+
+                    const currentVarId = this.state.uiState.selectedVariants[product.id] || (product.variants.length ? product.variants[0].id : null);
+                    const currentVar = product.variants.find(v => v.id === currentVarId);
+                    const isOutOfStock = currentVar ? (currentVar.stock <= 0) : true;
+
+                    let optionsHtml = '';
+                    product.variants.forEach(v => {
+                        const selected = v.id === currentVarId ? 'selected' : '';
+                        const stockText = v.stock <= 0 ? ' (補貨中)' : '';
+                        optionsHtml += `<option value="${v.id}" ${selected} ${v.stock <= 0 ? 'disabled' : ''}>${v.name} - $${v.price}${stockText}</option>`;
+                    });
+
+                    // 多圖輪播 HTML 處理
+                    let carouselHtml = '';
+                    if (product.images && product.images.length > 0) {
+                        carouselHtml = product.images.map(img => `<div class="carousel-slide"><img src="${img}" class="carousel-img" onerror="this.style.display='none';"></div>`).join('');
+                    } else {
+                        carouselHtml = `<div class="carousel-slide"><div class="carousel-placeholder"><i class="fas fa-image"></i></div></div>`;
+                    }
+
+                    card.innerHTML = `
+                        <div class="carousel-wrapper">
+                            <div class="carousel-track">
+                                ${carouselHtml}
+                            </div>
+                        </div>
+                        <div class="product-info">
+                            <span class="product-tag">${product.tag}</span>
+                            <h3 class="product-title">${product.title}</h3>
+                            <p class="product-desc">${product.desc}</p>
+                            
+                            <div class="form-group">
+                                <label class="form-label">選擇規格</label>
+                                <select class="form-select" onchange="app.changeVariant('${product.id}', this.value)">
+                                    ${optionsHtml || '<option disabled selected>暫無規格</option>'}
+                                </select>
+                            </div>
+
+                            <div class="product-action-row">
+                                <div class="quantity-control">
+                                    <button class="qty-btn" onclick="app.updateTempQty('${product.id}', -1)" ${isOutOfStock ? 'disabled' : ''}>-</button>
+                                    <input type="text" class="qty-input" id="qty-${product.id}" value="${isOutOfStock?0:1}" readonly>
+                                    <button class="qty-btn" onclick="app.updateTempQty('${product.id}', 1)" ${isOutOfStock ? 'disabled' : ''}>+</button>
+                                </div>
+                                <button class="add-to-cart-btn" onclick="app.addToCart('${product.id}')" ${isOutOfStock ? 'disabled' : ''}>
+                                    ${isOutOfStock ? '補貨中' : '加入購物車'}
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+                return container;
+            },
+
+            changeVariant(productId, variantId) {
+                this.state.uiState.selectedVariants[productId] = variantId;
+                this.render(); 
+            },
+
+            updateTempQty(productId, delta) {
+                const input = document.getElementById(`qty-${productId}`);
+                const currentVarId = this.state.uiState.selectedVariants[productId];
+                const product = this.state.products.find(p => p.id === productId);
+                const currentVar = product.variants.find(v => v.id === currentVarId);
+                
+                let val = parseInt(input.value) + delta;
+                if (val < 1) val = 1;
+                if (currentVar && val > currentVar.stock) {
+                    this.showToast(`該規格目前庫存僅剩 ${currentVar.stock} 件`, true);
+                    val = currentVar.stock;
+                }
+                input.value = val;
+            },
+
+            addToCart(productId) {
+                const variantId = this.state.uiState.selectedVariants[productId];
+                const qty = parseInt(document.getElementById(`qty-${productId}`).value);
+                const product = this.state.products.find(p => p.id === productId);
+                const variant = product.variants.find(v => v.id === variantId);
+
+                if(!variant || variant.stock <= 0) return;
+
+                const existingItem = this.state.cart.find(item => item.variantId === variantId);
+                let currentCartQty = existingItem ? existingItem.qty : 0;
+                
+                if (currentCartQty + qty > variant.stock) {
+                    this.showToast(`購物車數量超過現有庫存！`, true);
+                    return;
+                }
+
+                if (existingItem) {
+                    existingItem.qty += qty;
+                } else {
+                    this.state.cart.push({
+                        productId, variantId, qty,
+                        title: product.title, variantName: variant.name, price: variant.price
+                    });
+                }
+
+                this.showToast('已加入購物車');
+                document.getElementById(`qty-${productId}`).value = 1;
+                this.updateCartBadge();
+                this.updateFloatingCartUI();
+            },
+
+            updateCartBadge() {
+                const badge = document.getElementById('cart-badge');
+                const totalQty = this.state.cart.reduce((sum, item) => sum + item.qty, 0);
+                badge.textContent = totalQty;
+                badge.style.display = totalQty > 0 ? 'flex' : 'none';
+            },
+
+            updateFloatingCartUI() {
+                const floatingCart = document.getElementById('floating-cart');
+                if (this.state.cart.length > 0 && this.state.currentPage === 'storefront') {
+                    floatingCart.classList.add('visible');
+                    const total = this.state.cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+                    document.getElementById('float-total-price').textContent = total;
+                    const diff = this.state.settings.freeShippingThreshold - total;
+                    const notice = document.getElementById('float-shipping-notice');
+                    if (diff > 0) { notice.textContent = `再買 $${diff} 享免運`; notice.style.color = 'var(--danger)'; } 
+                    else { notice.textContent = '已達免運門檻！'; notice.style.color = 'var(--success)'; }
+                } else {
+                    floatingCart.classList.remove('visible');
+                }
+            },
+
+            createCheckout() {
+                const container = document.createElement('div');
+                const cData = this.state.checkoutData;
+
+                const subtotal = this.state.cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+                let finalShippingFee = subtotal >= this.state.settings.freeShippingThreshold ? 0 : this.state.settings.shippingFee;
+                if (cData.shippingMethod === 'pickup') finalShippingFee = 0;
+                const total = subtotal + finalShippingFee;
+
+                let cartHtml = '';
+                if(this.state.cart.length === 0) {
+                    cartHtml = `<p style="text-align:center; color:var(--text-muted); padding: 20px 0;">購物車是空的</p>`;
+                } else {
+                    this.state.cart.forEach((item) => {
+                        cartHtml += `
+                            <div class="cart-item-row">
+                                <div class="cart-item-name">${item.title} (${item.variantName})</div>
+                                <div class="cart-item-qty">x${item.qty}</div>
+                                <div class="cart-item-price">$${item.price * item.qty}</div>
+                            </div>
+                        `;
+                    });
+                }
+
+                container.innerHTML = `
+                    <h2 class="section-title">結帳</h2>
+                    <div class="checkout-section">
+                        <div class="checkout-section-title">訂單明細 <button class="btn-outline btn-sm" onclick="app.navigate('storefront')">返回修改</button></div>
+                        ${cartHtml}
+                        <div style="margin-top:15px;">
+                            <div class="summary-row"><span>商品小計</span><span>$${subtotal}</span></div>
+                            <div class="summary-row"><span>運費</span><span>$${finalShippingFee}</span></div>
+                            <div class="summary-total summary-row"><span>總計</span><span>$${total}</span></div>
+                        </div>
+                    </div>
+
+                    <div class="checkout-section">
+                        <div class="checkout-section-title">收件人資料</div>
+                        <div class="form-group"><label class="form-label">收件人姓名</label><input type="text" class="form-input bind-input" data-field="name" value="${cData.name}" placeholder="請輸入真實姓名"></div>
+                        <div class="form-group"><label class="form-label">連絡電話</label><input type="tel" class="form-input bind-input" data-field="phone" value="${cData.phone}" placeholder="0912345678"></div>
+                        <div class="form-group"><label class="form-label">LINE 顯示名稱 <span style="font-size:0.75rem; color:#A0AEC0;">(若未抓取請手動填)</span></label><input type="text" class="form-input bind-input" data-field="lineName" value="${cData.lineName}"></div>
+                    </div>
+
+                    <div class="checkout-section">
+                        <div class="checkout-section-title">配送與付款方式</div>
+                        <div class="form-group">
+                            <label class="form-label">配送方式</label>
+                            <select class="form-select bind-select" data-field="shippingMethod" id="shipping-method-select">
+                                <option value="delivery" ${cData.shippingMethod === 'delivery' ? 'selected' : ''}>宅配 (匯款)</option>
+                                <option value="711" ${cData.shippingMethod === '711' ? 'selected' : ''}>7-11 冷凍店到店</option>
+                                <option value="pickup" ${cData.shippingMethod === 'pickup' ? 'selected' : ''}>預約自取</option>
+                            </select>
+                        </div>
+                        <div class="dynamic-form-area" id="dynamic-checkout-area"></div>
+                    </div>
+                    
+                    <div class="checkout-section">
+                        <div class="form-group" style="margin-bottom:0;"><label class="form-label">訂單備註 (選填)</label><textarea class="form-input bind-input" data-field="remark" rows="3" placeholder="有什麼想告訴我們的嗎？">${cData.remark}</textarea></div>
+                    </div>
+                    <button class="primary-btn" style="margin-bottom: 20px;" onclick="app.submitOrder()" ${this.state.cart.length === 0 ? 'disabled' : ''}>送出訂單</button>
+                `;
+
+                setTimeout(() => this.updateDynamicCheckoutArea(), 0);
+                return container;
+            },
+
+            bindCheckoutEvents() {
+                document.querySelectorAll('.bind-input').forEach(input => {
+                    input.addEventListener('input', (e) => { this.state.checkoutData[e.target.dataset.field] = e.target.value; });
+                });
+                document.querySelectorAll('.bind-select').forEach(select => {
+                    select.addEventListener('change', (e) => {
+                        this.state.checkoutData[e.target.dataset.field] = e.target.value;
+                        if(e.target.dataset.field === 'shippingMethod') { this.render(); }
+                    });
+                });
+            },
+
+            updateDynamicCheckoutArea() {
+                const area = document.getElementById('dynamic-checkout-area');
+                if(!area) return;
+                const cData = this.state.checkoutData;
+                let html = '';
+                
+                // 產生銀行選項
+                let bankOptions = '<option value="">請選擇銀行</option>';
+                TAIWAN_BANKS.forEach(b => {
+                    let sel = (cData.bankCode === b) ? 'selected' : '';
+                    bankOptions += `<option value="${b}" ${sel}>${b}</option>`;
+                });
+
+                const bankInfoHtml = `
+                    <div class="info-box">
+                        <div style="font-weight:bold; margin-bottom:5px;">匯款資訊</div>
+                        <pre style="font-family:inherit; margin:0; white-space:pre-wrap;">${this.state.settings.bankInfo}</pre>
+                        <button class="copy-btn" onclick="app.copyBankInfo()" style="margin-top:10px;"><i class="far fa-copy"></i> 一鍵複製帳號</button>
+                    </div>
+                    <div class="form-group"><label class="form-label">匯款銀行</label><select class="form-select bind-dynamic-select" data-field="bankCode">${bankOptions}</select></div>
+                    <div class="form-group"><label class="form-label">匯款帳戶後五碼</label><input type="text" class="form-input bind-dynamic" data-field="accountLast5" value="${cData.accountLast5}" placeholder="對帳使用"></div>
+                `;
+
+                if (cData.shippingMethod === 'delivery') {
+                    cData.paymentMethod = 'transfer';
+                    html += bankInfoHtml + `<div class="form-group"><label class="form-label">收件地址</label><input type="text" class="form-input bind-dynamic" data-field="storeName" value="${cData.storeName}" placeholder="請填寫完整收件地址"></div>`;
+                } else if (cData.shippingMethod === '711') {
+                    html += `<div class="form-group"><label class="form-label">付款方式</label><select class="form-select bind-dynamic-select" data-field="paymentMethod"><option value="cod" ${cData.paymentMethod === 'cod' ? 'selected' : ''}>貨到付款</option><option value="transfer" ${cData.paymentMethod === 'transfer' ? 'selected' : ''}>先匯款後出貨</option></select></div>`;
+                    if (cData.paymentMethod === 'transfer') html += bankInfoHtml;
+                    html += `<div class="form-group"><label class="form-label">7-11 門市名稱或店號</label><input type="text" class="form-input bind-dynamic" data-field="storeName" value="${cData.storeName}" placeholder="請輸入門市名稱"></div>`;
+                } else if (cData.shippingMethod === 'pickup') {
+                    const today = new Date().toISOString().split('T')[0];
+                    html += `
+                        <div class="google-map-container"><iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3624.960018318536!2d121.7397753150005!3d24.72825898411651!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3467fbad2fa6d649%3A0xc3910c2c54e015d2!2z5Li45bGx5rmn5rOJ6aaZ6a2a!5e0!3m2!1szh-TW!2stw!4v1680000000000!5m2!1szh-TW!2stw" loading="lazy"></iframe></div>
+                        <div style="font-size:0.8rem; text-align:center; margin-bottom: 15px;"><a href="https://share.google/4iC3doLLJMYrxQeFH" target="_blank" style="color:var(--secondary-blue);">開啟 Google Map</a></div>
+                        
+                        <div class="form-group datetime-flex">
+                            <div>
+                                <label class="form-label">自取日期 (週一至週六)</label>
+                                <input type="date" class="form-input" id="pickup-date-input" min="${today}" value="${cData.pickupDate}" onchange="app.handlePickupDateChange(this)">
+                            </div>
+                            <div>
+                                <label class="form-label">自取時段 (08:00 - 18:00)</label>
+                                <select class="form-select bind-dynamic-select" data-field="pickupTime" id="pickup-time-select">
+                                    <option value="">請先選擇日期</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group"><label class="form-label">付款方式</label><select class="form-select bind-dynamic-select" data-field="paymentMethod"><option value="cash" ${cData.paymentMethod === 'cash' ? 'selected' : ''}>現場付款</option><option value="transfer" ${cData.paymentMethod === 'transfer' ? 'selected' : ''}>先匯款</option></select></div>
+                    `;
+                }
+
+                area.innerHTML = html;
+                if(cData.shippingMethod === 'pickup' && cData.paymentMethod === 'transfer') area.innerHTML += bankInfoHtml;
+
+                area.querySelectorAll('.bind-dynamic').forEach(input => { input.addEventListener('input', (e) => { this.state.checkoutData[e.target.dataset.field] = e.target.value; }); });
+                area.querySelectorAll('.bind-dynamic-select').forEach(select => { select.addEventListener('change', (e) => { this.state.checkoutData[e.target.dataset.field] = e.target.value; if(e.target.dataset.field === 'paymentMethod') this.updateDynamicCheckoutArea(); }); });
+                
+                if (cData.shippingMethod === 'pickup' && cData.pickupDate) {
+                    this.renderPickupTimes();
+                }
+            },
+
+            handlePickupDateChange(el) {
+                const dateStr = el.value;
+                if (!dateStr) return;
+                const d = new Date(dateStr);
+                
+                if (d.getDay() === 0) {
+                    this.showModal('日期無效', '星期日固定公休，不開放自取，請選擇其他日期。', 'alert');
+                    el.value = '';
+                    this.state.checkoutData.pickupDate = '';
+                    this.renderPickupTimes();
+                    return;
+                }
+                if (this.state.settings.disabledDates.includes(dateStr)) {
+                    this.showModal('日期無效', '該日期已暫停開放自取，請選擇其他日期。', 'alert');
+                    el.value = '';
+                    this.state.checkoutData.pickupDate = '';
+                    this.renderPickupTimes();
+                    return;
+                }
+                
+                this.state.checkoutData.pickupDate = dateStr;
+                this.renderPickupTimes();
+            },
+
+            renderPickupTimes() {
+                const select = document.getElementById('pickup-time-select');
+                if(!select) return;
+                const dateStr = this.state.checkoutData.pickupDate;
+                if (!dateStr) { select.innerHTML = '<option value="">請先選擇日期</option>'; return; }
+
+                const disabledForDate = this.state.settings.disabledTimes[dateStr] || [];
+                let options = '<option value="">請選擇時段</option>';
+                
+                // 產生 08:00 到 17:30-18:00
+                for (let h = 8; h <= 17; h++) {
+                    // 上半小時
+                    let t1 = `${String(h).padStart(2,'0')}:00`;
+                    let l1 = `${String(h).padStart(2,'0')}:00 - ${String(h).padStart(2,'0')}:30`;
+                    let isDis1 = disabledForDate.includes(t1);
+                    let sel1 = (this.state.checkoutData.pickupTime === t1 && !isDis1) ? 'selected' : '';
+                    options += `<option value="${t1}" ${isDis1?'disabled':''} ${sel1}>${l1}${isDis1?' (關閉)':''}</option>`;
+                    
+                    // 下半小時
+                    let t2 = `${String(h).padStart(2,'0')}:30`;
+                    let l2 = `${String(h).padStart(2,'0')}:30 - ${String(h+1).padStart(2,'0')}:00`;
+                    let isDis2 = disabledForDate.includes(t2);
+                    let sel2 = (this.state.checkoutData.pickupTime === t2 && !isDis2) ? 'selected' : '';
+                    options += `<option value="${t2}" ${isDis2?'disabled':''} ${sel2}>${l2}${isDis2?' (關閉)':''}</option>`;
+                }
+                select.innerHTML = options;
+            },
+
+            copyBankInfo() {
+                navigator.clipboard.writeText(this.state.settings.bankInfo).then(() => { this.showToast('匯款資訊已複製'); });
+            },
+
+            submitOrder() {
+                const d = this.state.checkoutData;
+                if(!d.name || !d.phone) { this.showModal('錯誤', '請填寫收件人姓名與電話', 'alert'); return; }
+                if(d.shippingMethod === 'pickup' && (!d.pickupDate || !d.pickupTime)) { this.showModal('錯誤', '請選擇自取日期與時段', 'alert'); return; }
+
+                const now = new Date();
+                const yy = String(now.getFullYear()).slice(-2);
+                const mm = String(now.getMonth() + 1).padStart(2, '0');
+                const dd = String(now.getDate()).padStart(2, '0');
+                const time = String(now.getHours()) + String(now.getMinutes());
+                const random = Math.floor(10 + Math.random() * 90);
+                const orderId = `${yy}${mm}${dd}${time}${random}`;
+
+                const subtotal = this.state.cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+                const finalShippingFee = (d.shippingMethod === 'pickup' || subtotal >= this.state.settings.freeShippingThreshold) ? 0 : this.state.settings.shippingFee;
+
+                // 扣減庫存
+                this.state.cart.forEach(cartItem => {
+                    const p = this.state.products.find(x => x.id === cartItem.productId);
+                    if(p) {
+                        const v = p.variants.find(x => x.id === cartItem.variantId);
+                        if(v) v.stock -= cartItem.qty;
+                    }
+                });
+
+                const newOrder = {
+                    id: orderId, date: now.toISOString(), status: 'pending',
+                    customer: { ...d }, items: [...this.state.cart], total: subtotal + finalShippingFee
+                };
+                this.state.orders.unshift(newOrder); 
+                this.state.lastOrder = newOrder;
+
+                this.navigate('success');
+            },
+
+            getLineOrderText(o) {
+                let m = o.customer.shippingMethod === 'delivery' ? '宅配' : (o.customer.shippingMethod === '711' ? `7-11 (${o.customer.storeName})` : `自取 (${o.customer.pickupDate} ${o.customer.pickupTime})`);
+                let p = o.customer.paymentMethod === 'transfer' ? `匯款 (後五碼:${o.customer.accountLast5})` : (o.customer.paymentMethod === 'cod' ? '貨到付款' : '現場付款');
+                let items = o.items.map(i => `- ${i.title}(${i.variantName}) x${i.qty}`).join('\n');
+                
+                return `【丸山湧泉香魚 訂單送出】\n\n[編號] ${o.id}\n[姓名] ${o.customer.name}\n[電話] ${o.customer.phone}\n[物流] ${m}\n[付款] ${p}\n\n[商品明細]\n${items}\n\n[總額] $${o.total}\n[備註] ${o.customer.remark||'無'}\n\n麻煩您確認了，謝謝！`;
+            },
+
+            createSuccess() {
+                const container = document.createElement('div');
+                const order = this.state.lastOrder;
+                const lineText = this.getLineOrderText(order);
+                
+                container.innerHTML = `
+                    <div style="text-align:center; padding: 40px 20px;">
+                        <i class="fas fa-check-circle" style="font-size: 4rem; color: var(--success); margin-bottom: 20px;"></i>
+                        <h2 style="color: var(--primary-brown); margin-bottom: 10px;">訂單已成功建立！</h2>
+                        <p style="color: var(--text-muted); margin-bottom: 20px;">訂單編號：<strong>${order.id}</strong></p>
+                        
+                        <!-- 完整訂單預覽 -->
+                        <div style="text-align:left; background:white; padding:15px; border-radius:6px; border:1px solid var(--border-color); margin-bottom:20px;">
+                            <div style="font-weight:bold; color:var(--secondary-blue); border-bottom:1px solid var(--border-color); padding-bottom:8px; margin-bottom:10px;">傳送明細預覽</div>
+                            <pre style="font-family:var(--font-sans); font-size:0.85rem; color:var(--text-main); white-space:pre-wrap; margin:0; line-height:1.5;">${lineText}</pre>
+                        </div>
+
+                        <div class="info-box" style="text-align:left; margin-bottom:20px;">
+                            <p style="margin-bottom:10px; font-weight:bold; color:var(--danger);">⚠️ 最後一步：請將訂單傳送給我們</p>
+                            <p style="font-size:0.85rem;">點擊下方按鈕，系統將自動開啟 LINE 聊天室。<strong>【請務必在 LINE 視窗中按下傳送鍵】</strong>以完成訂單通知。</p>
+                        </div>
+                        <button class="primary-btn" style="background:#06C755; margin-bottom:15px; font-size:1.1rem; box-shadow: 0 4px 10px rgba(6, 199, 85, 0.3);" onclick="app.sendToLine()">
+                            <i class="fab fa-line"></i> 一鍵填寫並前往 LINE
+                        </button>
+                        <button class="btn-outline" style="width:100%;" onclick="app.resetAndGoHome()">返回繼續訂購</button>
+                    </div>
+                `;
+                return container;
+            },
+
+            sendToLine() {
+                const text = this.getLineOrderText(this.state.lastOrder);
+                // 採用官方 oaMessage 深層連結
+                window.location.href = `https://line.me/R/oaMessage/@889urigo/?${encodeURIComponent(text)}`;
+            },
+            
+            resetAndGoHome() {
+                this.state.cart = [];
+                this.state.checkoutData = { name: '', phone: '', lineName: '', shippingMethod: 'delivery', paymentMethod: 'transfer', bankCode: '', accountLast5: '', storeName: '', pickupDate: '', pickupTime: '', remark: '' };
+                this.navigate('storefront');
+            },
+
+            showAdminLogin() { this.state.isLoggedIn ? this.navigate('admin') : this.navigate('admin-login'); },
+            createAdminLogin() {
+                const div = document.createElement('div');
+                div.innerHTML = `
+                    <div style="max-width: 350px; margin: 40px auto; background: white; padding: 30px; border-radius: 8px; border: 1px solid var(--border-color); text-align: center;">
+                        <h2 style="color: var(--primary-brown); margin-bottom: 20px;">管理控制台</h2>
+                        <div class="form-group"><input type="password" id="admin-pwd-input" class="form-input" placeholder="請輸入管理密碼"></div>
+                        <button class="primary-btn" onclick="app.doLogin()">登入</button>
+                        <button class="btn-outline" style="width:100%; margin-top:10px;" onclick="app.navigate('storefront')">返回前台</button>
+                    </div>
+                `;
+                return div;
+            },
+            doLogin() {
+                if(document.getElementById('admin-pwd-input').value === this.state.adminPassword) {
+                    this.state.isLoggedIn = true; this.navigate('admin');
+                } else { this.showModal('錯誤', '密碼錯誤', 'alert'); }
+            },
+            logout() { this.state.isLoggedIn = false; this.navigate('storefront'); },
+
+            createAdmin() {
+                const container = document.createElement('div');
+                container.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                        <h2 class="section-title" style="margin:0;">管理控制台</h2>
+                        <button class="btn-outline btn-sm" onclick="app.logout()"><i class="fas fa-sign-out-alt"></i> 登出</button>
+                    </div>
+                    <div class="admin-nav">
+                        <div class="admin-tab ${this.state.adminTab==='orders'?'active':''}" onclick="app.setAdminTab('orders')"><i class="fas fa-list"></i> 訂單管理</div>
+                        <div class="admin-tab ${this.state.adminTab==='products'?'active':''}" onclick="app.setAdminTab('products')"><i class="fas fa-box"></i> 商品管理</div>
+                        <div class="admin-tab ${this.state.adminTab==='settings'?'active':''}" onclick="app.setAdminTab('settings')"><i class="fas fa-cog"></i> 全域設定</div>
+                    </div>
+                    <div id="admin-content"></div>
+                `;
+                setTimeout(() => this.renderAdminContent(), 0);
+                return container;
+            },
+            setAdminTab(tab) {
+                this.state.adminTab = tab;
+                document.querySelectorAll('.admin-tab').forEach(el => {
+                    el.classList.remove('active');
+                    if(el.textContent.includes(tab==='orders'?'訂單':tab==='products'?'商品':'設定')) el.classList.add('active');
+                });
+                this.renderAdminContent();
+            },
+
+            renderAdminContent() {
+                const content = document.getElementById('admin-content');
+                if(!content) return;
+                content.innerHTML = '';
+
+                if (this.state.adminTab === 'orders') {
+                    const st = this.state.orderSubTab;
+                    let tabsHtml = `
+                        <div class="admin-sub-nav">
+                            <button class="admin-sub-tab ${st==='pending'?'active':''}" onclick="app.setOrderSubTab('pending')">對帳中</button>
+                            <button class="admin-sub-tab ${st==='prep'?'active':''}" onclick="app.setOrderSubTab('prep')">備貨中</button>
+                            <button class="admin-sub-tab ${st==='shipped'?'active':''}" onclick="app.setOrderSubTab('shipped')">已出貨</button>
+                            <button class="admin-sub-tab ${st==='completed'?'active':''}" onclick="app.setOrderSubTab('completed')">已完成</button>
+                            <button class="admin-sub-tab ${st==='stats'?'active':''}" onclick="app.setOrderSubTab('stats')"><i class="fas fa-chart-bar"></i> 訂單統計</button>
+                        </div>
+                    `;
+
+                    if (st === 'stats') {
+                        content.innerHTML = tabsHtml + this.generateStatsHtml();
+                    } else {
+                        const filtered = this.state.orders.filter(o => o.status === st);
+                        let batchHtml = `
+                            <div class="batch-actions">
+                                <div><input type="checkbox" id="select-all-orders" class="order-checkbox" onclick="app.toggleAllOrders(this)"><label for="select-all-orders" style="font-size:0.9rem; margin-left:5px;">全選</label></div>
+                                <button class="btn-danger btn-sm" onclick="app.deleteSelectedOrders()">刪除選取</button>
+                            </div>
+                        `;
+                        let listHtml = '';
+                        if(filtered.length === 0) { listHtml = '<div class="admin-card">目前無相關訂單紀錄。</div>'; }
+                        else {
+                            filtered.forEach(o => {
+                                const checked = this.state.selectedOrders.includes(o.id) ? 'checked' : '';
+                                listHtml += `
+                                    <div class="admin-card">
+                                        <div class="admin-card-header">
+                                            <div><input type="checkbox" class="order-checkbox" value="${o.id}" onchange="app.toggleOrderSelect('${o.id}')" ${checked}> <strong style="margin-left:5px;">#${o.id}</strong></div>
+                                            <select onchange="app.changeOrderStatus('${o.id}', this.value)" class="form-select" style="width:120px; padding:5px; font-size:0.8rem;">
+                                                <option value="pending" ${o.status==='pending'?'selected':''}>對帳中</option>
+                                                <option value="prep" ${o.status==='prep'?'selected':''}>備貨中</option>
+                                                <option value="shipped" ${o.status==='shipped'?'selected':''}>已出貨</option>
+                                                <option value="completed" ${o.status==='completed'?'selected':''}>已完成</option>
+                                            </select>
+                                        </div>
+                                        <p style="font-size:0.9rem;"><strong>顧客：</strong>${o.customer.name} (${o.customer.phone})</p>
+                                        <p style="font-size:0.9rem;"><strong>總額：</strong>$${o.total}</p>
+                                        <div style="margin-top:10px; font-size:0.85rem; color:var(--text-muted); border-top:1px dashed #ccc; padding-top:10px;">
+                                            ${o.items.map(i => `${i.title}(${i.variantName}) x${i.qty}`).join('<br>')}
+                                        </div>
+                                    </div>
+                                `;
+                            });
+                        }
+                        content.innerHTML = tabsHtml + batchHtml + listHtml;
+                    }
+                } else if (this.state.adminTab === 'products') {
+                    let html = `<div style="display:flex; justify-content:flex-end; margin-bottom:15px;"><button class="primary-btn" style="width:auto; padding:8px 15px;" onclick="app.adminAddProduct()">+ 新增商品</button></div>`;
+                    
+                    this.state.products.forEach((p, pIndex) => {
+                        let variantsHtml = '';
+                        p.variants.forEach((v, vIndex) => {
+                            variantsHtml += `
+                                <div class="variant-row">
+                                    <div class="variant-input-group">
+                                        <div><label style="font-size:0.7rem; color:#888;">名稱</label><input type="text" class="form-input" style="padding:6px; font-size:0.85rem;" value="${v.name}" onchange="app.updateVarField(${pIndex}, ${vIndex}, 'name', this.value)"></div>
+                                        <div><label style="font-size:0.7rem; color:#888;">價格</label><input type="number" class="form-input" style="padding:6px; font-size:0.85rem; width:80px;" value="${v.price}" onchange="app.updateVarField(${pIndex}, ${vIndex}, 'price', this.value)"></div>
+                                        <div><label style="font-size:0.7rem; color:#888;">庫存</label><input type="number" class="form-input" style="padding:6px; font-size:0.85rem; width:80px;" value="${v.stock}" onchange="app.updateVarField(${pIndex}, ${vIndex}, 'stock', this.value)"></div>
+                                    </div>
+                                    <button class="btn-danger btn-sm" style="margin-top:18px;" onclick="app.adminDeleteVariant(${pIndex}, ${vIndex})">刪除</button>
+                                </div>
+                            `;
+                        });
+
+                        let imagesHtml = '';
+                        if(p.images) {
+                            p.images.forEach((img, imgIdx) => {
+                                imagesHtml += `
+                                    <div style="display:flex; gap:5px; margin-bottom:5px;">
+                                        <input type="text" class="form-input" style="font-size:0.8rem; padding:4px 8px;" value="${img}" onchange="app.updateProductImage(${pIndex}, ${imgIdx}, this.value)">
+                                        <button class="btn-danger btn-sm" onclick="app.removeProductImage(${pIndex}, ${imgIdx})">刪除照片</button>
+                                    </div>
+                                `;
+                            });
+                        }
+
+                        html += `
+                            <div class="admin-card">
+                                <div class="admin-card-header">
+                                    <input type="text" class="form-input" style="font-weight:bold; color:var(--secondary-blue); font-size:1.1rem; border:none; border-bottom:1px solid #ccc; border-radius:0; padding:4px;" value="${p.title}" onchange="app.updateProdField(${pIndex}, 'title', this.value)">
+                                    <button class="btn-outline btn-sm" onclick="app.adminToggleProductStatus(${pIndex})">${p.status==='active'?'狀態: 上架中 (點擊下架)':'狀態: 未上架 (點擊上架)'}</button>
+                                </div>
+                                <div style="margin-bottom: 15px; display:flex; gap:10px;">
+                                    <div style="flex:1;"><label style="font-size:0.75rem;">標語小標</label><input type="text" class="form-input" value="${p.tag}" onchange="app.updateProdField(${pIndex}, 'tag', this.value)"></div>
+                                    <div style="flex:2;"><label style="font-size:0.75rem;">詳細敘述</label><input type="text" class="form-input" value="${p.desc}" onchange="app.updateProdField(${pIndex}, 'desc', this.value)"></div>
+                                </div>
+                                
+                                <div style="background:#F7FAFC; border:1px solid var(--border-color); border-radius:6px; padding:15px; margin-bottom:15px;">
+                                    <div style="font-weight:bold; margin-bottom:10px; font-size:0.9rem;">商品照片 (支援多圖輪播)</div>
+                                    ${imagesHtml}
+                                    <button class="btn-outline btn-sm" style="margin-top:5px;" onclick="app.addProductImage(${pIndex})">+ 新增照片網址</button>
+                                </div>
+
+                                <div style="background:#fff; border:1px solid var(--border-color); border-radius:6px; padding:15px; margin-bottom:15px;">
+                                    <div style="font-weight:bold; margin-bottom:10px; font-size:0.9rem;">規格與庫存清單</div>
+                                    ${variantsHtml || '<p style="font-size:0.8rem; color:var(--text-muted);">尚未新增規格</p>'}
+                                    <div style="margin-top:15px; text-align:right;"><button class="btn-outline btn-sm" onclick="app.adminAddVariant(${pIndex})">+ 新增一行規格</button></div>
+                                </div>
+                                <div style="text-align:right;"><button class="btn-danger btn-sm" onclick="app.adminDeleteProduct(${pIndex})"><i class="fas fa-trash"></i> 刪除此商品</button></div>
+                            </div>
+                        `;
+                    });
+                    content.innerHTML = html;
+
+                } else if (this.state.adminTab === 'settings') {
+                    let disDatesHtml = this.state.settings.disabledDates.map(d => `<span style="display:inline-block; background:#EDF2F7; padding:4px 8px; border-radius:4px; margin:4px; font-size:0.8rem;">${d} <i class="fas fa-times" style="cursor:pointer; color:red;" onclick="app.removeBlockDate('${d}')"></i></span>`).join('');
+                    let disTimesHtml = Object.entries(this.state.settings.disabledTimes).map(([d, times]) => `<div style="font-size:0.85rem; margin-top:5px;"><strong>${d}</strong>: ${times.join(', ')} <button class="btn-sm" style="color:red; background:none; border:none;" onclick="app.removeBlockTimes('${d}')">[清除該日限制]</button></div>`).join('');
+
+                    content.innerHTML = `
+                        <div class="admin-card">
+                            <h3 style="margin-bottom:15px; font-size:1.1rem;">全站外觀與跑馬燈</h3>
+                            <label class="form-label">品牌 Logo 網址</label>
+                            <input type="text" class="form-input" id="admin-logo-url" value="${this.state.settings.logoUrl}" placeholder="例如: https://.../logo.png" onchange="app.state.settings.logoUrl=this.value; app.render()">
+                            
+                            <label class="form-label" style="margin-top:10px;">跑馬燈文字</label>
+                            <input type="text" class="form-input" id="admin-marquee" value="${this.state.settings.marqueeText}" onchange="app.state.settings.marqueeText=this.value">
+                            
+                            <div style="margin-top:15px; font-weight:bold; font-size:0.9rem;">匯款帳戶資訊</div>
+                            <textarea class="form-input" rows="3" onchange="app.state.settings.bankInfo=this.value">${this.state.settings.bankInfo}</textarea>
+                        </div>
+                        
+                        <div class="admin-card">
+                            <h3 style="margin-bottom:15px; font-size:1.1rem; color:var(--secondary-blue);">預約自取時間管控</h3>
+                            <div style="margin-bottom:15px; padding-bottom:15px; border-bottom:1px dashed #ccc;">
+                                <p style="font-size:0.9rem; margin-bottom:5px;">1. 關閉特定日期 (休假不開放)</p>
+                                <div style="display:flex; gap:10px;">
+                                    <input type="date" id="admin-add-dis-date" class="form-input" style="flex:1;">
+                                    <button class="btn-outline" style="padding:10px;" onclick="app.addBlockDate()">加入</button>
+                                </div>
+                                <div style="margin-top:10px;">${disDatesHtml || '<span style="font-size:0.8rem; color:#999;">目前無設定休假日</span>'}</div>
+                            </div>
+                            <div>
+                                <p style="font-size:0.9rem; margin-bottom:5px;">2. 關閉特定日期的指定時段</p>
+                                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                                    <input type="date" id="admin-add-dis-time-date" class="form-input" style="flex:1; min-width:130px;">
+                                    <select id="admin-add-dis-time-slot" class="form-select" style="flex:1; min-width:130px;">
+                                        <option value="08:00">08:00</option><option value="08:30">08:30</option>
+                                        <option value="09:00">09:00</option><option value="09:30">09:30</option>
+                                        <option value="10:00">10:00</option><option value="10:30">10:30</option>
+                                        <option value="11:00">11:00</option><option value="11:30">11:30</option>
+                                        <option value="12:00">12:00</option><option value="12:30">12:30</option>
+                                        <option value="13:00">13:00</option><option value="13:30">13:30</option>
+                                        <option value="14:00">14:00</option><option value="14:30">14:30</option>
+                                        <option value="15:00">15:00</option><option value="15:30">15:30</option>
+                                        <option value="16:00">16:00</option><option value="16:30">16:30</option>
+                                        <option value="17:00">17:00</option><option value="17:30">17:30</option>
+                                    </select>
+                                    <button class="btn-outline" style="padding:10px;" onclick="app.addBlockTime()">限制</button>
+                                </div>
+                                <div style="margin-top:10px; background:#F7FAFC; padding:10px; border-radius:6px;">${disTimesHtml || '<span style="font-size:0.8rem; color:#999;">目前無設定特定時段限制</span>'}</div>
+                            </div>
+                        </div>
+
+                        <div class="admin-card">
+                            <h3 style="margin-bottom:15px; font-size:1.1rem; color:var(--danger);">修改後台密碼</h3>
+                            <input type="text" class="form-input" id="admin-new-pwd" placeholder="輸入新密碼">
+                            <button class="btn-danger btn-sm" style="margin-top:10px;" onclick="app.changePassword()">更新密碼</button>
+                        </div>
+                    `;
+                }
+            },
+
+            setOrderSubTab(tab) { this.state.orderSubTab = tab; this.state.selectedOrders = []; this.renderAdminContent(); },
+            toggleOrderSelect(id) {
+                const idx = this.state.selectedOrders.indexOf(id);
+                if (idx > -1) this.state.selectedOrders.splice(idx, 1);
+                else this.state.selectedOrders.push(id);
+            },
+            toggleAllOrders(el) {
+                const filtered = this.state.orders.filter(o => o.status === this.state.orderSubTab);
+                if (el.checked) this.state.selectedOrders = filtered.map(o => o.id);
+                else this.state.selectedOrders = [];
+                this.renderAdminContent();
+            },
+            deleteSelectedOrders() {
+                if (this.state.selectedOrders.length === 0) { this.showModal('提示', '請先勾選要刪除的訂單'); return; }
+                this.showModal('確認刪除', `確定要刪除選取的 ${this.state.selectedOrders.length} 筆訂單嗎？`, 'confirm', () => {
+                    this.state.orders = this.state.orders.filter(o => !this.state.selectedOrders.includes(o.id));
+                    this.state.selectedOrders = [];
+                    this.renderAdminContent();
+                    this.showToast('訂單已刪除');
+                });
+            },
+            changeOrderStatus(id, newStatus) {
+                const order = this.state.orders.find(o => o.id === id);
+                if(order) { order.status = newStatus; this.renderAdminContent(); }
+            },
+
+            generateStatsHtml() {
+                const p = this.state.statsPeriod;
+                let filterHtml = `
+                    <div style="margin-bottom:15px; display:flex; justify-content:space-between; align-items:center;">
+                        <div>
+                            <span style="font-size:0.85rem; margin-right:10px;">時間區間：</span>
+                            <select class="form-select" style="width:auto; display:inline-block; padding:5px; font-size:0.85rem;" onchange="app.state.statsPeriod=this.value; app.renderAdminContent()">
+                                <option value="all" ${p==='all'?'selected':''}>全部歷史</option>
+                                <option value="1y" ${p==='1y'?'selected':''}>一年內</option>
+                                <option value="6m" ${p==='6m'?'selected':''}>半年內</option>
+                                <option value="3m" ${p==='3m'?'selected':''}>三個月內</option>
+                                <option value="1m" ${p==='1m'?'selected':''}>一個月內</option>
+                                <option value="1w" ${p==='1w'?'selected':''}>一週內</option>
+                                <option value="1d" ${p==='1d'?'selected':''}>一天內</option>
+                            </select>
+                        </div>
+                        <button class="btn-outline btn-sm" style="background:#38A169; color:white; border:none;" onclick="app.exportOrdersCSV()"><i class="fas fa-file-excel"></i> 匯出報表</button>
+                    </div>
+                `;
+
+                const now = new Date();
+                const filteredOrders = this.state.orders.filter(o => {
+                    if (p === 'all') return true;
+                    const diffDays = (now - new Date(o.date)) / (1000*60*60*24);
+                    if(p==='1y') return diffDays<=365;
+                    if(p==='6m') return diffDays<=180;
+                    if(p==='3m') return diffDays<=90;
+                    if(p==='1m') return diffDays<=30;
+                    if(p==='1w') return diffDays<=7;
+                    if(p==='1d') return diffDays<=1;
+                    return true;
+                });
+
+                let totalOrders = filteredOrders.length;
+                let totalRevenue = 0;
+                let productStats = {}; 
+
+                filteredOrders.forEach(o => {
+                    totalRevenue += o.total;
+                    o.items.forEach(item => {
+                        const key = `${item.title} - ${item.variantName}`;
+                        if(!productStats[key]) productStats[key] = { qty: 0, rev: 0 };
+                        productStats[key].qty += item.qty;
+                        productStats[key].rev += (item.price * item.qty);
+                    });
+                });
+
+                let summaryHtml = `
+                    <div style="display:flex; gap:10px; margin-bottom:20px;">
+                        <div class="stats-box" style="flex:1;"><div style="font-size:0.8rem; color:var(--text-muted);">總訂單數</div><div class="stats-num">${totalOrders}</div></div>
+                        <div class="stats-box" style="flex:1;"><div style="font-size:0.8rem; color:var(--text-muted);">總營業額</div><div class="stats-num">$${totalRevenue}</div></div>
+                    </div>
+                `;
+
+                let tableHtml = `<table><thead><tr><th>商品與規格</th><th>售出數量</th><th>營收</th></tr></thead><tbody>`;
+                const sortedKeys = Object.keys(productStats).sort((a,b) => productStats[b].rev - productStats[a].rev);
+                if(sortedKeys.length === 0) tableHtml += `<tr><td colspan="3" style="text-align:center; color:#999;">此區間無銷售紀錄</td></tr>`;
+                sortedKeys.forEach(k => { tableHtml += `<tr><td>${k}</td><td>${productStats[k].qty}</td><td>$${productStats[k].rev}</td></tr>`; });
+                tableHtml += `</tbody></table>`;
+
+                return `<div class="admin-card">${filterHtml}${summaryHtml}${tableHtml}</div>`;
+            },
+
+            exportOrdersCSV() {
+                const p = this.state.statsPeriod;
+                const now = new Date();
+                const filteredOrders = this.state.orders.filter(o => {
+                    if (p === 'all') return true;
+                    const diffDays = (now - new Date(o.date)) / (1000*60*60*24);
+                    if(p==='1y') return diffDays<=365;
+                    if(p==='6m') return diffDays<=180;
+                    if(p==='3m') return diffDays<=90;
+                    if(p==='1m') return diffDays<=30;
+                    if(p==='1w') return diffDays<=7;
+                    if(p==='1d') return diffDays<=1;
+                    return true;
+                });
+
+                if(filteredOrders.length === 0) {
+                    this.showModal('提示', '目前無資料可匯出', 'alert'); return;
+                }
+
+                // 加入 UTF-8 BOM 讓 Excel 正確解析中文
+                let csvContent = "\uFEFF"; 
+                csvContent += "訂單編號,訂購時間,狀態,顧客姓名,電話,LINE名稱,配送方式,付款方式,運送門市/地址/自取時間,匯款後五碼,備註,總金額,商品明細\n";
+                
+                filteredOrders.forEach(o => {
+                    const c = o.customer;
+                    const date = new Date(o.date).toLocaleString();
+                    let deliveryStr = c.shippingMethod === 'delivery' ? '宅配' : (c.shippingMethod === '711' ? '7-11' : '自取');
+                    let payStr = c.paymentMethod === 'transfer' ? '匯款' : (c.paymentMethod === 'cod' ? '貨到付款' : '現場付款');
+                    let infoStr = c.shippingMethod === 'pickup' ? `${c.pickupDate} ${c.pickupTime}` : c.storeName;
+                    let itemsStr = o.items.map(i => `${i.title}(${i.variantName})x${i.qty}`).join('; ');
+                    
+                    let row = [o.id, date, o.status, c.name, c.phone, c.lineName, deliveryStr, payStr, infoStr, c.accountLast5, c.remark, o.total, itemsStr];
+                    // 處理欄位內的換行與逗號
+                    let rowStr = row.map(cell => `"${String(cell || '').replace(/"/g, '""')}"`).join(',');
+                    csvContent += rowStr + "\n";
+                });
+                
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement("a");
+                const url = URL.createObjectURL(blob);
+                link.setAttribute("href", url);
+                link.setAttribute("download", `丸山香魚_訂單報表_${now.getTime()}.csv`);
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            },
+
+            adminAddProduct() {
+                this.state.products.push({ id: 'p' + Date.now(), title: '新商品', tag: '新標語', desc: '新商品敘述', status: 'inactive', images: [], variants: [] });
+                this.renderAdminContent();
+                this.showToast('已加入新商品區塊');
+            },
+            updateProdField(pIdx, field, val) { this.state.products[pIdx][field] = val; },
+            adminDeleteProduct(index) {
+                this.showModal('確認刪除', `確定要刪除「${this.state.products[index].title}」嗎？`, 'confirm', () => {
+                    this.state.products.splice(index, 1);
+                    this.renderAdminContent();
+                    this.showToast('商品已刪除');
+                });
+            },
+            adminToggleProductStatus(index) {
+                this.state.products[index].status = this.state.products[index].status === 'active' ? 'inactive' : 'active';
+                this.renderAdminContent();
+            },
+            
+            // 照片管理
+            addProductImage(pIdx) {
+                if(!this.state.products[pIdx].images) this.state.products[pIdx].images = [];
+                this.state.products[pIdx].images.push('');
+                this.renderAdminContent();
+            },
+            updateProductImage(pIdx, imgIdx, val) {
+                this.state.products[pIdx].images[imgIdx] = val;
+            },
+            removeProductImage(pIdx, imgIdx) {
+                this.state.products[pIdx].images.splice(imgIdx, 1);
+                this.renderAdminContent();
+            },
+
+            // 規格管理
+            adminAddVariant(pIdx) {
+                this.state.products[pIdx].variants.push({ id: 'v' + Date.now(), name: '新規格', price: 0, stock: 0 });
+                this.renderAdminContent();
+            },
+            updateVarField(pIdx, vIdx, field, val) {
+                this.state.products[pIdx].variants[vIdx][field] = (field==='price'||field==='stock') ? parseInt(val||0) : val;
+            },
+            adminDeleteVariant(pIdx, vIdx) {
+                this.showModal('確認刪除', '確定要刪除此規格嗎？', 'confirm', () => {
+                    this.state.products[pIdx].variants.splice(vIdx, 1);
+                    this.renderAdminContent();
+                });
+            },
+
+            addBlockDate() {
+                const val = document.getElementById('admin-add-dis-date').value;
+                if(!val) return;
+                if(!this.state.settings.disabledDates.includes(val)) this.state.settings.disabledDates.push(val);
+                this.renderAdminContent();
+            },
+            removeBlockDate(d) {
+                this.state.settings.disabledDates = this.state.settings.disabledDates.filter(x => x !== d);
+                this.renderAdminContent();
+            },
+            addBlockTime() {
+                const d = document.getElementById('admin-add-dis-time-date').value;
+                const t = document.getElementById('admin-add-dis-time-slot').value;
+                if(!d || !t) return;
+                if(!this.state.settings.disabledTimes[d]) this.state.settings.disabledTimes[d] = [];
+                if(!this.state.settings.disabledTimes[d].includes(t)) this.state.settings.disabledTimes[d].push(t);
+                this.renderAdminContent();
+            },
+            removeBlockTimes(d) {
+                delete this.state.settings.disabledTimes[d];
+                this.renderAdminContent();
+            },
+
+            changePassword() {
+                const newPwd = document.getElementById('admin-new-pwd').value;
+                if(newPwd.trim().length < 4) { this.showModal('錯誤', '密碼過短，請至少輸入4個字元', 'alert'); return; }
+                this.state.adminPassword = newPwd.trim();
+                document.getElementById('admin-new-pwd').value = '';
+                this.showModal('成功', '密碼修改成功！下次登入請使用新密碼。', 'alert');
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => { app.init(); });
+
+    </script>
+</body>
+</html>
